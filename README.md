@@ -66,6 +66,15 @@ And **kubectl** is the phone or clipboard *you* use to actually talk to the fron
 
 **One-liner:** You tell the **API Server** what you want → saved in **etcd** → **Scheduler** places **pods** on **nodes** → **Controller Manager** keeps it all healthy → **Services** route traffic → you run it all through **kubectl**.
 
+## Rollout strategies
+
+| Strategy | How it works | Downtime | Extra resources | Rollback speed | Native to Kubernetes? |
+|---|---|---|---|---|---|
+| **Rolling update** (default) | Replaces pods gradually, a few at a time, keeping some old and some new running | None | Small (`maxSurge` extra pods) | Medium: `kubectl rollout undo` | Yes, `strategy.type: RollingUpdate` |
+| **Recreate** | Kills all old pods, then starts all new ones | Yes, a gap between old and new | None | Medium: redeploy the old version | Yes, `strategy.type: Recreate` |
+| **Blue-green** | Runs a full new copy (green) next to the old (blue), then switches the Service selector to green | None | High: double the pods during the switch | Very fast: switch the selector back | Manual (two Deployments + a Service), or via tools |
+| **Canary** | Sends a small share of traffic (say 5%) to the new version, then increases it if healthy | None | Small | Fast: remove the canary | Basic version by hand; proper traffic splitting needs Ingress, a service mesh, or Argo Rollouts/Flagger |
+
 ## Project structure
 
 ```
